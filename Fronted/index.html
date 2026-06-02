@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PETCEV · Clínica Veterinaria en Laureles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══ -->
+  <header class="navbar">
+    <div class="navbar__brand">
+      <span class="navbar__logo">🐾</span>
+      <span class="navbar__name">PETCEV</span>
+      <span class="navbar__sub">Clínica Veterinaria</span>
+    </div>
+    <nav class="navbar__links">
+      <a href="#servicios">Servicios</a>
+      <a href="#doctores">Equipo</a>
+      <a href="#ia" id="navIALink" class="hidden">IA Copiloto</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <!-- Auth buttons (logged out) -->
+    <div class="navbar__auth" id="navAuthButtons">
+      <button class="btn btn--ghost" id="btnLogin">Iniciar sesión</button>
+      <button class="btn btn--primary" id="btnRegister">Registrarse</button>
+    </div>
+    <!-- User pill (logged in) -->
+    <div class="navbar__user hidden" id="navUserPill">
+      <span class="user-pill__avatar" id="navUserAvatar">🐾</span>
+      <span class="user-pill__name" id="navUserName">Usuario</span>
+      <span class="user-pill__role" id="navUserRole"></span>
+      <button class="btn btn--ghost btn--sm" id="btnLogout">Salir</button>
+    </div>
+    <button class="navbar__hamburger" id="hamburger" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- ══ DASHBOARD ADMIN ══ -->
+  <section class="dashboard hidden" id="dashAdmin">
+    <div class="dashboard__header">
+      <div>
+        <p class="section__label">Panel de administración</p>
+        <h2 class="section__title">Bienvenido, Admin 🛡️</h2>
+      </div>
+      <div class="dashboard__header-badges">
+        <span class="badge badge--green">Sistema activo</span>
+        <span class="badge badge--purple">Rol: Administrador</span>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="admin-kpis">
+      <div class="kpi-card">
+        <span class="kpi-card__icon">👥</span>
+        <div>
+          <p class="kpi-card__num" id="kpiUsers">0</p>
+          <p class="kpi-card__label">Usuarios registrados</p>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-card__icon">📅</span>
+        <div>
+          <p class="kpi-card__num" id="kpiCitas">0</p>
+          <p class="kpi-card__label">Citas agendadas</p>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-card__icon">📊</span>
+        <div>
+          <p class="kpi-card__num">14.2%</p>
+          <p class="kpi-card__label">Prob. no-show</p>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-card__icon">🗄️</span>
+        <div>
+          <p class="kpi-card__num">1,248</p>
+          <p class="kpi-card__label">Docs RAG indexados</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Infra + Users table -->
+    <div class="admin-grid">
+      <div class="admin-panel">
+        <h3 class="admin-panel__title">Estado de Infraestructura</h3>
+        <div class="infra__row"><span>PostgreSQL / pgvector</span><span class="badge badge--green">Activo</span></div>
+        <div class="infra__row"><span>n8n Automations</span><span class="badge badge--purple">Ready</span></div>
+        <div class="infra__row"><span>Embeddings Clínicos RAG</span><span>Gemini text-embedding-004</span></div>
+        <div class="infra__row"><span>WhatsApp Cloud API</span><span class="badge badge--blue">Sandbox</span></div>
+      </div>
+
+      <div class="admin-panel">
+        <h3 class="admin-panel__title">Usuarios registrados</h3>
+        <div class="users-table" id="usersTable">
+          <!-- JS renders rows -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Citas table -->
+    <div class="admin-panel" style="margin-top:1.2rem;">
+      <h3 class="admin-panel__title">Todas las citas</h3>
+      <div class="citas-table" id="adminCitasTable">
+        <!-- JS renders rows -->
+      </div>
+    </div>
+
+    <!-- IA Copiloto (solo admin) -->
+    <div class="admin-panel ia-admin-panel" style="margin-top:1.2rem;" id="ia">
+      <div class="ia-admin-top">
+        <div>
+          <h3 class="admin-panel__title">Consola Copiloto IA PETCEV</h3>
+          <p style="font-size:0.8rem;color:var(--text-3);">Conectado con Gemini API (Function Calling)</p>
+        </div>
+        <span class="badge badge--purple">Event-Driven</span>
+      </div>
+      <div class="ia-console">
+        <div class="ia-console__bar">
+          <span class="dot dot--red"></span><span class="dot dot--yellow"></span><span class="dot dot--green"></span>
+          <span class="ia-console__title">Consola Copiloto IA PETCEV</span>
+          <span class="ia-console__badge">LIVE</span>
+        </div>
+        <div class="ia-console__body" id="iaConsoleBody">
+          <div class="ia-msg ia-msg--bot">
+            <span class="ia-msg__who">PETCEV-Core (Orquestador)</span>
+            <p>¡Hola Admin! Soy <strong>PETCEV-Core</strong>. Estoy listo para derivar solicitudes a mis agentes especializados. ¿En qué te puedo ayudar? 🐾</p>
+          </div>
+        </div>
+        <div class="ia-console__input-row">
+          <input type="text" id="iaInput" placeholder="Prueba: 'Síntomas de parvovirus' o 'Ver KPIs'" />
+          <button class="btn btn--primary btn--sm" id="iaSendBtn">Enviar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ DASHBOARD CLIENTE ══ -->
+  <section class="dashboard hidden" id="dashClient">
+    <div class="dashboard__header">
+      <div>
+        <p class="section__label">Mi panel</p>
+        <h2 class="section__title">Bienvenido/a, <span id="clientWelcomeName">Usuario</span> 🐾</h2>
+      </div>
+      <div class="dashboard__header-badges">
+        <span class="badge badge--blue">Rol: Cliente</span>
+      </div>
+    </div>
+
+    <div class="client-grid">
+      <!-- Agendar cita -->
+      <div class="admin-panel client-cita-panel">
+        <h3 class="admin-panel__title">📅 Agendar nueva cita</h3>
+        <div class="cita-form">
+          <div class="cita-form__row">
+            <div>
+              <label>Nombre de tu mascota</label>
+              <input type="text" id="citaMascota" placeholder="Ej: Luna, Max, Coco…" />
+            </div>
+            <div>
+              <label>Especie</label>
+              <select id="citaEspecie">
+                <option value="">Selecciona…</option>
+                <option>🐶 Perro</option>
+                <option>🐱 Gato</option>
+                <option>🐰 Conejo</option>
+                <option>🐦 Ave</option>
+                <option>Otro</option>
+              </select>
+            </div>
+          </div>
+          <div class="cita-form__row">
+            <div>
+              <label>Especialista</label>
+              <select id="citaDoctor">
+                <option value="">Selecciona…</option>
+                <option>Dra. Valentina Restrepo — Medicina interna</option>
+                <option>Dr. Sebastián Echeverri — Cirugía & Urgencias</option>
+                <option>Dra. Mariana Vélez — Dermatología</option>
+                <option>Dr. Tomás Jaramillo — Medicina preventiva</option>
+              </select>
+            </div>
+            <div>
+              <label>Fecha</label>
+              <input type="date" id="citaFecha" />
+            </div>
+          </div>
+          <div class="cita-form__row">
+            <div>
+              <label>Hora</label>
+              <select id="citaHora">
+                <option value="">Selecciona…</option>
+                <option>08:00 AM</option><option>09:00 AM</option><option>10:00 AM</option>
+                <option>11:00 AM</option><option>02:00 PM</option><option>03:00 PM</option>
+                <option>04:00 PM</option><option>05:00 PM</option>
+              </select>
+            </div>
+            <div>
+              <label>Motivo de consulta</label>
+              <input type="text" id="citaMotivo" placeholder="Ej: Vacunación, revisión general…" />
+            </div>
+          </div>
+          <button class="btn btn--primary" id="btnAgendarCita">🗓 Confirmar cita</button>
+          <p class="cita-msg hidden" id="citaMsg"></p>
+        </div>
+      </div>
+
+      <!-- Mis citas -->
+      <div class="admin-panel">
+        <h3 class="admin-panel__title">📋 Mis citas</h3>
+        <div class="citas-table" id="clientCitasTable">
+          <!-- JS renders rows -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ LANDING (visible sin sesión o para clientes en el index) ══ -->
+  <div id="landingContent">
+
+    <!-- ══ HERO ══ -->
+    <section class="hero">
+      <div class="hero__bg-grid"></div>
+      <div class="hero__glow hero__glow--1"></div>
+      <div class="hero__glow hero__glow--2"></div>
+      <div class="hero__content">
+        <div class="hero__badge">
+          <span class="badge__dot"></span>
+          Clínica activa · Laureles, Medellín
+        </div>
+        <h1 class="hero__title">
+          Salud y bienestar<br />
+          <em>para cada huellita</em>
+        </h1>
+        <p class="hero__desc">
+          Medicina veterinaria de vanguardia con inteligencia artificial. Agenda tu cita, consulta síntomas y accede a tu historial clínico desde un solo lugar.
+        </p>
+        <div class="hero__actions">
+          <button class="btn btn--primary btn--lg" id="heroAgendarBtn">🗓 Agendar cita</button>
+          <button class="btn btn--ghost btn--lg" id="heroIABtn">✦ Hablar con IA Copiloto</button>
+        </div>
+        <div class="hero__stats">
+          <div class="stat"><span class="stat__num">1,248</span><span class="stat__label">Manuales clínicos indexados</span></div>
+          <div class="stat__div"></div>
+          <div class="stat"><span class="stat__num">14.2%</span><span class="stat__label">Prob. no-show promedio</span></div>
+          <div class="stat__div"></div>
+          <div class="stat"><span class="stat__num">4</span><span class="stat__label">Especialistas disponibles</span></div>
+        </div>
+      </div>
+      <div class="hero__visual">
+        <div class="hero__card hero__card--float">
+          <div class="hcard__top">
+            <span class="hcard__icon">🤖</span>
+            <div><p class="hcard__title">PETCEV-Core</p><p class="hcard__sub">Agente Orquestador · En línea</p></div>
+            <span class="hcard__live">LIVE</span>
+          </div>
+          <p class="hcard__msg">«¡Hola! Soy el Agente Orquestador Central. ¿En qué te puedo ayudar hoy? 🐾»</p>
+          <div class="hcard__chips">
+            <span class="chip">Agendar cita</span><span class="chip">RAG Clínico</span><span class="chip">Analytics</span>
+          </div>
+        </div>
+        <div class="hero__infra">
+          <p class="infra__title">Infraestructura</p>
+          <div class="infra__row"><span>PostgreSQL / pgvector</span><span class="badge badge--green">Activo</span></div>
+          <div class="infra__row"><span>n8n Automations</span><span class="badge badge--purple">Ready</span></div>
+          <div class="infra__row"><span>WhatsApp Cloud API</span><span class="badge badge--blue">Sandbox</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SERVICIOS ══ -->
+    <section class="section" id="servicios">
+      <div class="section__header">
+        <p class="section__label">Lo que ofrecemos</p>
+        <h2 class="section__title">Servicios veterinarios</h2>
+      </div>
+      <div class="services__grid">
+        <div class="service-card"><div class="service-card__icon">🔬</div><h3>Medicina Interna</h3><p>Diagnóstico y tratamiento de enfermedades internas con tecnología de punta.</p></div>
+        <div class="service-card"><div class="service-card__icon">🏥</div><h3>Cirugía & Urgencias</h3><p>Atención quirúrgica y urgencias las 24 horas. Tu mascota en manos seguras.</p></div>
+        <div class="service-card"><div class="service-card__icon">🌿</div><h3>Dermatología</h3><p>Bienestar y salud de la piel para cada huellita, con enfoque integral.</p></div>
+        <div class="service-card service-card--accent"><div class="service-card__icon">💉</div><h3>Medicina Preventiva</h3><p>Vacunación y protocolos de prevención. Prevenir hoy para disfrutar mañana.</p><span class="service-card__tag">Recomendado</span></div>
+        <div class="service-card"><div class="service-card__icon">🤖</div><h3>IA Copiloto RAG</h3><p>Consulta síntomas, historial clínico y recomendaciones con inteligencia artificial.</p></div>
+        <div class="service-card"><div class="service-card__icon">📅</div><h3>Agenda Inteligente</h3><p>Citas automatizadas con recordatorios por WhatsApp y Google Calendar.</p></div>
+      </div>
+    </section>
+
+    <!-- ══ DOCTORES ══ -->
+    <section class="section section--dark" id="doctores">
+      <div class="section__header">
+        <p class="section__label">Nuestro equipo</p>
+        <h2 class="section__title">Los especialistas</h2>
+      </div>
+      <div class="doctors__grid">
+        <div class="doctor-card">
+          <div class="doctor-card__avatar">🐻</div>
+          <h3 class="doctor-card__name">Dra. Valentina Restrepo</h3>
+          <p class="doctor-card__spec">Medicina interna veterinaria</p>
+          <p class="doctor-card__quote">«Cuidamos con amor, sanamos con experiencia.»</p>
+          <button class="btn btn--ghost btn--sm doctor-agendar" data-doc="Valentina">Agendar cita</button>
+        </div>
+        <div class="doctor-card">
+          <div class="doctor-card__avatar">🦊</div>
+          <h3 class="doctor-card__name">Dr. Sebastián Echeverri</h3>
+          <p class="doctor-card__spec">Cirugía y urgencias veterinarias</p>
+          <p class="doctor-card__quote">«Tu mascota en manos seguras las 24 horas.»</p>
+          <button class="btn btn--ghost btn--sm doctor-agendar" data-doc="Sebastián">Agendar cita</button>
+        </div>
+        <div class="doctor-card">
+          <div class="doctor-card__avatar">🐱</div>
+          <h3 class="doctor-card__name">Dra. Mariana Vélez</h3>
+          <p class="doctor-card__spec">Dermatología y bienestar animal</p>
+          <p class="doctor-card__quote">«Bienestar y salud para cada huellita.»</p>
+          <button class="btn btn--ghost btn--sm doctor-agendar" data-doc="Mariana">Agendar cita</button>
+        </div>
+        <div class="doctor-card">
+          <div class="doctor-card__avatar">🐶</div>
+          <h3 class="doctor-card__name">Dr. Tomás Jaramillo</h3>
+          <p class="doctor-card__spec">Medicina preventiva y vacunación</p>
+          <p class="doctor-card__quote">«Prevenir hoy para disfrutar mañana.»</p>
+          <button class="btn btn--ghost btn--sm doctor-agendar" data-doc="Tomás">Agendar cita</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- IA Copiloto: visible solo en el dashboard de admin -->
+
+    <!-- ══ CTA ══ -->
+    <section class="cta-section">
+      <div class="cta-section__glow"></div>
+      <p class="section__label">¿Listo para empezar?</p>
+      <h2 class="cta-section__title">Tu mascota merece la mejor atención</h2>
+      <p class="cta-section__desc">Regístrate gratis y accede a todas las funciones: agenda inteligente, historial clínico, IA Copiloto y más.</p>
+      <div class="cta-section__btns">
+        <button class="btn btn--primary btn--lg" id="ctaRegisterBtn">Crear cuenta gratis</button>
+        <button class="btn btn--ghost btn--lg" id="ctaLoginBtn">Ya tengo cuenta</button>
+      </div>
+    </section>
+
+  </div><!-- /landingContent -->
+
+  <!-- ══ FOOTER ══ -->
+  <footer class="footer" id="contacto">
+    <div class="footer__brand"><span class="navbar__logo">🐾</span><span class="navbar__name">PETCEV</span></div>
+    <p class="footer__copy">Clínica Veterinaria · Laureles, Medellín, Colombia · © 2025 PETCEV</p>
+    <div class="footer__links"><a href="#">Términos</a><a href="#">Privacidad</a><a href="#">Contacto</a></div>
+  </footer>
+
+  <!-- ══ MODAL AUTH ══ -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modalAuth">
+      <button class="modal__close" id="modalClose">✕</button>
+      <div class="modal__tabs">
+        <button class="modal__tab modal__tab--active" id="tabLogin">Iniciar sesión</button>
+        <button class="modal__tab" id="tabRegister">Registrarse</button>
+      </div>
+      <div class="modal__body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ══ TOAST ══ -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="main.js"></script>
+</body>
+</html>
